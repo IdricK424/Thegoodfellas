@@ -41,12 +41,13 @@ class Portefeuille(bourse.Bourse):
             date_vdt = datetime.date.today()
         if date_vdt > datetime.date.today():
             raise ValueError()
+        
     
     def titres(date_t):
         if not date_t:
             date_t = datetime.date.today()
         if date_t > datetime.date.today():
-            raise ValueError()
+            raise ValueError() 
         
     def valeur_projetée(date_pro, rendement):
         pass
