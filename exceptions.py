@@ -1,7 +1,7 @@
 class ErreurDate(RuntimeError):
     
     def __init__(self, message):
-        self.message = RuntimeError("la date specifiee est superieure a la date du jour")
+        self.message = RuntimeError("La date d'intérêt est postérieure à la date actuelle.")
    
     def __str__(self):
         return f'{self.message}'
