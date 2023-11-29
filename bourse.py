@@ -1,6 +1,11 @@
+import requests
 import datetime
-import phase1
+
+class ErreurDate(Exception):
+    pass
 
 class Bourse:
-    def prix(symbole, date):
+    def __init__(self):
+        # Vous pouvez initialiser des variables nécessaires ici
         pass
+
