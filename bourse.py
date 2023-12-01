@@ -14,9 +14,9 @@ class Bourse:
 
         if date > date_actuelle:
             raise ex.ErreurDate
-
         historique = self.produire_historique(symbole, date)
         return self.prix_recent(historique, date)
+    
 
     def produire_historique(self, symboles, début, fin):
         # Méthode pour obtenir l'historique du symbole à partir du serveur
@@ -30,8 +30,10 @@ class Bourse:
 
     def prix_recent(self, historique, date):
         # Méthode pour trouver le prix le plus récent avant la date d'intérêt
+        
         dates = sorted(historique.keys(), reverse=True)
         for d in dates:
             if d <= str(date):
                 return historique[d]['fermeture']
-        raise ex.ErreurDate
+            else:
+                return self.prix_recent(historique, date)
