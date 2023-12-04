@@ -92,21 +92,18 @@ class Portefeuille(b.Bourse):
 
     def valeur_projetée(self, date_pro, rendement):
         """Methode valeur projetee"""
-        date_desiree = date_pro.year - todays.year
+        date1 = date_pro.year - todays.year
         date2 = (date_pro - todays).days
-        if date_pro is None:
-            raise ex.ErreurDate("La date spécifiée est postérieure à la date du jour.")
-        if date_pro <= todays:
+        if date_pro <= datetime.date.today():
             raise ex.ErreurDate("La date spécifiée doit être dans le futur pour la projection.")
-        valeur_totale = self.valeur_totale(todays)
+        total_projetee = self.valeur_totale()
         if isinstance(rendement, float):
-            valeur_totale *= (1 + rendement / 100) ** date_desiree
-            valeur_totale += 365 * self.liquidites * rendement / 100 * date2
-            return valeur_totale
-        if isinstance(rendement, dict):
-            for symbole, quantite in self.titre.items():
+            total_projetee *= (1 + rendement / 100) ** date1
+            total_projetee += 365 * self.liquidites * rendement / 100 * date2
+        elif isinstance(rendement, dict):
+            for symbole, quantite in self.titres.items():
                 rendement_titre = rendement.get(symbole, 0)
-                valeur_titre = self.bourse.prix(symbole, date_pro) * quantite
-                valeur_totale += valeur_titre * (1 + rendement_titre / 100) ** date_desiree
-            return valeur_totale + self.liquidites * (1 + 0 / 100) ** date_desiree
-    
+                prix_titre = self.bourse.prix(symbole, date_pro)
+                total_projetee += quantite * prix_titre * (1 + rendement_titre / 100) ** date1
+            total_projetee += 365 * self.liquidites * rendement.get('liquidites', 0) / 100 * date2
+        return total_projetee
