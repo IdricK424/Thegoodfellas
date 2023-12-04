@@ -1,11 +1,11 @@
 """fichier bourse"""
-import requests
 import json
 import datetime
 import exceptions as ex
-
+import requests
 
 class Bourse:
+    """Classe bourse"""
     def __init__(self):
         """Vous pouvez initialiser des variables nécessaires ici"""
         self.date = datetime.date.today()
@@ -26,22 +26,22 @@ class Bourse:
         afin de récupérer l'historique des symboles désirés"""
         url = f'https://pax.ulaval.ca/action/{symboles}/historique/'
         params = {
-            
+
             'début': début,
             'fin': fin,
         }
         response = requests.get(url=url, params=params)
         if response.status_code == 200:
-            
+
             data = json.loads(response.text)
             historique = data.get('historique', {})
             result = [(date, values[valeur_desiree]) for date, values in historique.items()]
             return result
-        raise ex.ErreurDate(f"Erreur lors de la récupération des données pour {symboles}: {response.text}")
+        raise ex.ErreurDate("La date spécifiée est postérieure à la date du jour.")
 
     def prix_recent(self, historique, date):
         """Methode prix recent"""
         for date_histo, valeur in historique:
             if date_histo <= date.strftime('%Y-%m-%d'):
                 return valeur
- 
+            raise ex.ErreurDate("La date spécifiée est postérieure à la date du jour.")
