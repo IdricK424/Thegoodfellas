@@ -32,16 +32,16 @@ class Bourse:
         }
         response = requests.get(url=url, params=params)
         if response.status_code == 200:
-  
+
             data = json.loads(response.text)
             historique = data.get('historique', {})
             result = [(date, values[valeur_desiree]) for date, values in historique.items()]
             return result
-        raise ex.ErreurDate(f"Erreur lors de la récupération des données")
+        raise ex.ErreurDate("La date spécifiée est postérieure à la date du jour.")
 
     def prix_recent(self, historique, date):
         """Methode prix recent"""
         for date_histo, valeur in historique:
             if date_histo <= date.strftime('%Y-%m-%d'):
                 return valeur
- 
+            raise ex.ErreurDate("La date spécifiée est postérieure à la date du jour.")

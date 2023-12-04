@@ -55,7 +55,7 @@ class Portefeuille(b.Bourse):
             raise ex.ErreurQuantité("Quantité insuffisante de titres à vendre.")
         prix_vente = self.bourse.prix(symbole, date_v) * quantité
         self.liquidites += prix_vente
-        self.titres[symbole] -= quantité
+        self.titre[symbole] -= quantité
 
     def valeur_totale(self, date_vt):
         """Methode valeur totale"""
@@ -83,10 +83,11 @@ class Portefeuille(b.Bourse):
         return total_titres
 
     def titres(self, date_t):
+        """Methode titres"""
         if date_t is None:
             date_t = todays
         if date_t > todays:
-            raise ex.ErreurDate("La date spécifiée doit être dans le futur pour la projection.") 
+            raise ex.ErreurDate("La date spécifiée doit être dans le futur pour la projection.")
         return self.titre
 
     def valeur_projetée(self, date_pro, rendement):
@@ -101,6 +102,7 @@ class Portefeuille(b.Bourse):
         if isinstance(rendement, float):
             valeur_totale *= (1 + rendement / 100) ** date_desiree
             valeur_totale += 365 * self.liquidites * rendement / 100 * date2
+            return valeur_totale
         elif isinstance(rendement, dict):
             valeur_projetee = 0
             for symbole, quantite in self.titre.items():
@@ -108,6 +110,4 @@ class Portefeuille(b.Bourse):
                 valeur_titre = self.bourse.prix(symbole, date_pro) * quantite
                 valeur_projetee += valeur_titre * (1 + rendement_titre / 100) ** date_desiree
             return valeur_projetee + self.liquidites * (1 + 0 / 100) ** date_desiree
-        else:
-            raise ValueError("Le rendement doit être soit un nombre soit un dictionnaire")
-        
+    

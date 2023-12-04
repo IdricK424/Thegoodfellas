@@ -1,3 +1,4 @@
+"""Module gestion des erreurs"""
 class ErreurDate(RuntimeError):
     """Classe erreur"""
 
@@ -22,5 +23,3 @@ class LiquiditéInsuffisante(RuntimeError):
 
     def __str__(self):
         return f'{self.message}'
-
-    
