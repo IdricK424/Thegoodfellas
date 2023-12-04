@@ -1,50 +1,65 @@
-"""Importatipn des modules"""
 import bourse
 import datetime
 import exceptions as ex
 
 todays = datetime.date.today()
-"""Création de la classe Portefeuille"""
 class Portefeuille(bourse.Bourse):
+    """classe portefeuille"""
 
     def __init__(self, bourse):
+        """Constructeur"""
         self.bourse = bourse
         self.liquidites = 0
 
-#Création de la Méthode déposer
     def déposer(self, montant, date_dep):
         depot = 0
         if date_dep is None:
             date_dep = todays
         if date_dep > todays:
             raise ex.ErreurDate()
+        date_dep = max(todays, date_dep)
         depot += montant
-        
-        
-    #Création de la Méthode solde
+        self.liquidites += depot
+    
     def solde(self, date_s):
+        """Methode solde"""
         if date_s is None:
             date_s = todays
         if date_s > todays:
             raise ex.ErreurDate()
-        solde_liquidites = self.liquidites 
+        solde_liquidites = 0
+        date_s = max(todays, date_s)
+        solde_liquidites += Portefeuille.déposer.depot
+        
 
-    #Création de la Méthode acheter
     def acheter(self, symbole, quantité, date_a):
+        """Methode acheter"""
         if date_a is None:
             date_a = todays
         if date_a > todays:
             raise ex.ErreurDate()
+        prix_achat = self.bourse.prix(symbole, date_a) * quantité
 
-    #Création de la Méthode vendre
+        if prix_achat < self.liquidites:
+            raise ex.ErreurQuantité("Fonds insuffisants pour effectuer l'achat.")
+        self.liquidites -= prix_achat
+        if symbole not in self.titres:
+            self.titres[symbole] = 0
+        self.titres[symbole] += quantité
+
     def vendre(self, symbole, quantité, date_v):
+        """Methode vendre"""
         if date_v is None:
             date_v = todays
         if date_v > todays:
             raise ex.ErreurDate()
-    
-    #Création de la Méthode valeur totale   
+        
+        if self.liquidites :
+            vente = self.bourse.prix(symbole, date_v) * quantité
+            
+        
     def valeur_totale(self, date_vt):
+        """Methode valeur totale"""
         if  date_vt is None:
             date_vt = todays
         elif date_vt > todays:
@@ -55,21 +70,21 @@ class Portefeuille(bourse.Bourse):
             total_liquidites += quantite * prix_unitaire
         return total_liquidites
     
-    #Création de la Méthode valeur des titres 
     def valeur_des_titres(self, symboles, date_vdt):
+        """Methode valeur des titres"""
         if date_vdt is None:
             date_vdt = todays
         elif date_vdt > todays:
             raise ex.ErreurDate()
-        valeur_titres = self.solde(date_vdt)
-        for symbole, quantite in self.titres(date_vdt).items():
-            if symbole in symboles:
-                prix_unitaire = self.bourse.prix(symbole, date_vdt)
-                valeur_titres += quantite * prix_unitaire
-        return valeur_titres
+        total_titres = 0
+        for symbole in symboles:
+            if symbole in self.titres:
+                prix = self.bourse.prix(symbole, date_vdt)
+                total_titres += prix * self.titres[symbole]
+        return total_titres
     
-    #Création de la Méthode titres
     def titres(self, date_t):
+        """Methode titres"""
         if date_t is None:
             date_t = todays
         if date_t > todays:
@@ -88,16 +103,17 @@ class Portefeuille(bourse.Bourse):
                 elif transaction['type'] == 'vente':
                     quantites_titres[symbole] -= quantite
         return quantites_titres
-    
-    #Création de la Méthode valeur projetée     
+        
     def valeur_projetée(self, date_pro, rendement):
+        """Methode valeur projetee"""
         if date_pro is None:
             raise ex.ErreurDate()
         if date_pro <= todays:
             raise ex.ErreurDate()
         valeur_totale = self.valeur_totale(todays)
         if isinstance(rendement, float):
-            return valeur_totale * (1 + rendement / 100) ** (date_pro.year - todays.year)
+            valeur_totale *= (1 + rendement / 100) ** (date_pro.year - datetime.date.today().year)
+            valeur_totale += 365 * self.liquidites * rendement / 100 * (date_pro - datetime.date.today()).days
         elif isinstance(rendement, dict):
             valeur_projetee = 0
             for symbole, quantite in self.titres(todays).items():
