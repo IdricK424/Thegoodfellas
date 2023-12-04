@@ -103,11 +103,10 @@ class Portefeuille(b.Bourse):
             valeur_totale *= (1 + rendement / 100) ** date_desiree
             valeur_totale += 365 * self.liquidites * rendement / 100 * date2
             return valeur_totale
-        elif isinstance(rendement, dict):
-            valeur_projetee = 0
+        if isinstance(rendement, dict):
             for symbole, quantite in self.titre.items():
                 rendement_titre = rendement.get(symbole, 0)
                 valeur_titre = self.bourse.prix(symbole, date_pro) * quantite
-                valeur_projetee += valeur_titre * (1 + rendement_titre / 100) ** date_desiree
-            return valeur_projetee + self.liquidites * (1 + 0 / 100) ** date_desiree
+                valeur_totale += valeur_titre * (1 + rendement_titre / 100) ** date_desiree
+            return valeur_totale + self.liquidites * (1 + 0 / 100) ** date_desiree
     
