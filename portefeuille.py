@@ -2,6 +2,7 @@ import bourse
 import datetime
 import exceptions as ex
 
+todays = datetime.date.today()
 class Portefeuille(bourse.Bourse):
 
     def __init__(self, bourse):
@@ -9,32 +10,32 @@ class Portefeuille(bourse.Bourse):
 
     def déposer(self, montant, date_dep):
         if date_dep is None:
-            date_dep = datetime.date.today()
-        if date_dep > datetime.date.today():
+            date_dep = todays
+        if date_dep > todays:
             raise ex.ErreurDate()
     
     def solde(self, date_s):
         if date_s is None:
-            date_s = datetime.date.today()
-        if date_s > datetime.date.today():
+            date_s = todays
+        if date_s > todays:
             raise ex.ErreurDate()
 
     def acheter(self, symbole, quantité, date_a):
         if date_a is None:
-            date_a = datetime.date.today()
-        if date_a > datetime.date.today():
+            date_a = todays
+        if date_a > todays:
             raise ex.ErreurDate()
 
     def vendre(self, symbole, quantité, date_v):
         if date_v is None:
-            date_v = datetime.date.today()
-        if date_v > datetime.date.today():
+            date_v = todays
+        if date_v > todays:
             raise ex.ErreurDate()
         
     def valeur_totale(self, date_vt):
         if  date_vt is None:
-            date_vt = datetime.date.today()
-        elif date_vt > datetime.date.today():
+            date_vt = todays
+        elif date_vt > todays:
             raise ex.ErreurDate()
         total_liquidites = self.solde(date_vt)
         for symbole, quantite in self.titres(date_vt).items():
@@ -44,8 +45,8 @@ class Portefeuille(bourse.Bourse):
     
     def valeur_des_titres(self, symboles, date_vdt):
         if date_vdt is None:
-            date_vdt = datetime.date.today()
-        elif date_vdt > datetime.date.today():
+            date_vdt = todays
+        elif date_vdt > todays:
             raise ex.ErreurDate()
         valeur_titres = self.solde(date_vdt)
         for symbole, quantite in self.titres(date_vdt).items():
@@ -56,8 +57,8 @@ class Portefeuille(bourse.Bourse):
     
     def titres(self, date_t):
         if date_t is None:
-            date_t = datetime.date.today()
-        if date_t > datetime.date.today():
+            date_t = todays
+        if date_t > todays:
             raise ex.ErreurDate()
         quantites_titres = {}
         for transaction in self.transactions:
@@ -77,18 +78,18 @@ class Portefeuille(bourse.Bourse):
     def valeur_projetée(self, date_pro, rendement):
         if date_pro is None:
             raise ex.ErreurDate()
-        if date_pro <= datetime.date.today():
+        if date_pro <= todays:
             raise ex.ErreurDate()
-        valeur_totale = self.valeur_totale(datetime.date.today())
+        valeur_totale = self.valeur_totale(todays)
         if isinstance(rendement, float):
-            return valeur_totale * (1 + rendement / 100) ** (date_pro.year - datetime.date.today().year)
+            return valeur_totale * (1 + rendement / 100) ** (date_pro.year - todays.year)
         elif isinstance(rendement, dict):
             valeur_projetee = 0
-            for symbole, quantite in self.titres(datetime.date.today()).items():
+            for symbole, quantite in self.titres(todays).items():
                 rendement_titre = rendement.get(symbole, 0)
                 valeur_titre = self.bourse.prix(symbole, date_pro) * quantite
-                valeur_projetee += valeur_titre * (1 + rendement_titre / 100) ** (date_pro.year - datetime.date.today().year)
-            return valeur_projetee + self.liquidites * (1 + 0 / 100) ** (date_pro.year - datetime.date.today().year)
+                valeur_projetee += valeur_titre * (1 + rendement_titre / 100) ** (date_pro.year - todays.year)
+            return valeur_projetee + self.liquidites * (1 + 0 / 100) ** (date_pro.year - todays.year)
         else:
             raise ValueError("Le rendement doit être soit un nombre (fixe) soit un dictionnaire (spécifique par titre).")
         
