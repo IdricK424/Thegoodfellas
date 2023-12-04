@@ -7,31 +7,52 @@ class Portefeuille(bourse.Bourse):
 
     def __init__(self, bourse):
         self.bourse = bourse
-
+        self.liquidites = 0
+        self.titres = {}
+        
     def déposer(self, montant, date_dep):
         if date_dep is None:
             date_dep = todays
         if date_dep > todays:
             raise ex.ErreurDate()
+        self.liquidites += montant
     
     def solde(self, date_s):
         if date_s is None:
             date_s = todays
         if date_s > todays:
             raise ex.ErreurDate()
-
+        return self.liquidites
+    
     def acheter(self, symbole, quantité, date_a):
         if date_a is None:
             date_a = todays
         if date_a > todays:
             raise ex.ErreurDate()
+        prix_achat = self.bourse.prix(symbole, date_a) * quantité
+
+        if prix_achat > self.liquidites:
+            raise ex.ErreurQuantité("Fonds insuffisants pour effectuer l'achat.")
+
+        self.liquidites -= prix_achat
+
+        if symbole not in self.titres:
+            self.titres[symbole] = 0
+
+        self.titres[symbole] += quantité
 
     def vendre(self, symbole, quantité, date_v):
         if date_v is None:
             date_v = todays
         if date_v > todays:
             raise ex.ErreurDate()
-        
+        if symbole not in self.titres or self.titres[symbole] < quantité:
+            raise ex.ErreurQuantité("Quantité insuffisante de titres à vendre.")
+
+        prix_vente = self.bourse.prix(symbole, date_v) * quantité
+        self.liquidites += prix_vente
+        self.titres[symbole] -= quantité
+
     def valeur_totale(self, date_vt):
         if  date_vt is None:
             date_vt = todays
@@ -48,32 +69,22 @@ class Portefeuille(bourse.Bourse):
             date_vdt = todays
         elif date_vdt > todays:
             raise ex.ErreurDate()
-        valeur_titres = self.solde(date_vdt)
-        for symbole, quantite in self.titres(date_vdt).items():
-            if symbole in symboles:
-                prix_unitaire = self.bourse.prix(symbole, date_vdt)
-                valeur_titres += quantite * prix_unitaire
-        return valeur_titres
+        total_titres = 0
+
+        for symbole in symboles:
+            if symbole in self.titres:
+                prix = self.bourse.prix(symbole, date_vdt)
+                total_titres += prix * self.titres[symbole]
+
+        return total_titres
     
     def titres(self, date_t):
         if date_t is None:
             date_t = todays
         if date_t > todays:
             raise ex.ErreurDate()
-        quantites_titres = {}
-        for transaction in self.transactions:
-            if transaction['date'] <= date_t:
-                symbole = transaction['symbole']
-                quantite = transaction['quantite']
-
-                if symbole not in quantites_titres:
-                    quantites_titres[symbole] = 0
-
-                if transaction['type'] == 'achat':
-                    quantites_titres[symbole] += quantite
-                elif transaction['type'] == 'vente':
-                    quantites_titres[symbole] -= quantite
-        return quantites_titres
+        
+        return self.titres
         
     def valeur_projetée(self, date_pro, rendement):
         if date_pro is None:
@@ -82,7 +93,8 @@ class Portefeuille(bourse.Bourse):
             raise ex.ErreurDate()
         valeur_totale = self.valeur_totale(todays)
         if isinstance(rendement, float):
-            return valeur_totale * (1 + rendement / 100) ** (date_pro.year - todays.year)
+            total_projetee *= (1 + rendement / 100) ** (date_pro.year - datetime.date.today().year)
+            total_projetee += 365 * self.liquidites * rendement / 100 * (date_pro - datetime.date.today()).days
         elif isinstance(rendement, dict):
             valeur_projetee = 0
             for symbole, quantite in self.titres(todays).items():
