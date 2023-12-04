@@ -96,12 +96,12 @@ class Portefeuille(b.Bourse):
         date2 = (date_pro - todays).days
         if date_pro <= datetime.date.today():
             raise ex.ErreurDate("La date spécifiée doit être dans le futur pour la projection.")
-        total_projetee = self.valeur_totale()
+        total_projetee = self.valeur_totale(date_pro)
         if isinstance(rendement, float):
             total_projetee *= (1 + rendement / 100) ** date1
             total_projetee += 365 * self.liquidites * rendement / 100 * date2
         elif isinstance(rendement, dict):
-            for symbole, quantite in self.titres.items():
+            for symbole, quantite in self.titre.items():
                 rendement_titre = rendement.get(symbole, 0)
                 prix_titre = self.bourse.prix(symbole, date_pro)
                 total_projetee += quantite * prix_titre * (1 + rendement_titre / 100) ** date1
