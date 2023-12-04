@@ -1,37 +1,49 @@
+"""Importatipn des modules"""
 import bourse
 import datetime
 import exceptions as ex
 
 todays = datetime.date.today()
+"""Création de la classe Portefeuille"""
 class Portefeuille(bourse.Bourse):
 
     def __init__(self, bourse):
         self.bourse = bourse
+        self.liquidites = 0
 
+#Création de la Méthode déposer
     def déposer(self, montant, date_dep):
+        depot = 0
         if date_dep is None:
             date_dep = todays
         if date_dep > todays:
             raise ex.ErreurDate()
-    
+        depot += montant
+        
+        
+    #Création de la Méthode solde
     def solde(self, date_s):
         if date_s is None:
             date_s = todays
         if date_s > todays:
             raise ex.ErreurDate()
+        solde_liquidites = self.liquidites 
 
+    #Création de la Méthode acheter
     def acheter(self, symbole, quantité, date_a):
         if date_a is None:
             date_a = todays
         if date_a > todays:
             raise ex.ErreurDate()
 
+    #Création de la Méthode vendre
     def vendre(self, symbole, quantité, date_v):
         if date_v is None:
             date_v = todays
         if date_v > todays:
             raise ex.ErreurDate()
-        
+    
+    #Création de la Méthode valeur totale   
     def valeur_totale(self, date_vt):
         if  date_vt is None:
             date_vt = todays
@@ -43,6 +55,7 @@ class Portefeuille(bourse.Bourse):
             total_liquidites += quantite * prix_unitaire
         return total_liquidites
     
+    #Création de la Méthode valeur des titres 
     def valeur_des_titres(self, symboles, date_vdt):
         if date_vdt is None:
             date_vdt = todays
@@ -55,6 +68,7 @@ class Portefeuille(bourse.Bourse):
                 valeur_titres += quantite * prix_unitaire
         return valeur_titres
     
+    #Création de la Méthode titres
     def titres(self, date_t):
         if date_t is None:
             date_t = todays
@@ -74,7 +88,8 @@ class Portefeuille(bourse.Bourse):
                 elif transaction['type'] == 'vente':
                     quantites_titres[symbole] -= quantite
         return quantites_titres
-        
+    
+    #Création de la Méthode valeur projetée     
     def valeur_projetée(self, date_pro, rendement):
         if date_pro is None:
             raise ex.ErreurDate()
