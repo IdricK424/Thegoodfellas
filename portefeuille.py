@@ -15,15 +15,13 @@ class Portefeuille(b.Bourse):
         self.titres = {}
         
     def déposer(self, montant, date_dep):
-        depot = 0
+        """Methode déposer"""
         if date_dep is None:
             date_dep = todays
         if date_dep > todays:
             raise ex.ErreurDate()
-        date_dep = max(todays, date_dep)
-        depot += montant
-        self.liquidites += depot
-        
+        self.liquidites += montant
+    
     def solde(self, date_s):
         """Methode solde"""
         if date_s is None:
@@ -40,12 +38,7 @@ class Portefeuille(b.Bourse):
             raise ex.ErreurDate("La date spécifiée doit être dans le futur pour la projection.")
         prix_achat = self.bourse.prix(symbole, date_a) * quantité
 
-        if prix_achat < self.liquidites:
-            raise ex.ErreurQuantité("Fonds insuffisants pour effectuer l'achat.")
-        self.liquidites -= prix_achat
-        if symbole not in self.titre:
-            self.titre[symbole] = 0
-        self.titre[symbole] += quantité
+        
 
     def vendre(self, symbole, quantité, date_v):
         """Methode vendre"""
