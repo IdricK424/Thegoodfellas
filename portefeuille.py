@@ -24,6 +24,7 @@ class Portefeuille(b.Bourse):
         if date_dep > todays:
             raise ex.ErreurDate()
         self.liquidites += montant
+        #portefeuille.écrire_json()   pour sauvegarder chaque action
     
     def solde(self, date_s):
         """Methode solde"""
