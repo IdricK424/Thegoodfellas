@@ -1,6 +1,5 @@
 """methode portefeuile"""
 import json
-import bourse
 import datetime
 import bourse as b
 import exceptions as ex
