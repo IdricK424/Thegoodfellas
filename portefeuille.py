@@ -15,6 +15,7 @@ class Portefeuille(b.Bourse):
         self.liquidites = 0
         self.titres = {}
         self.nom_portefeuille = nom_portefeuille or 'folio'
+        self.contenu = self.lire_json()
         
     def déposer(self, montant, date_dep):
         """Methode déposer"""
@@ -106,8 +107,13 @@ class Portefeuille(b.Bourse):
         return total_projetee
     
     def lire_json(self):
-        fichier = f"{self.nom_portefeuille}"
-        with open(fichier, 'r'):
-            contenu = json.load(fichier)
+        lire_fichier = f"{self.nom_portefeuille}"
+        with open(lire_fichier, 'r'):
+            contenu = json.load(lire_fichier)
         return contenu
+    
+    def écrire_json(self):
+        ecrire_fichier = f"{self.nom_portefeuille}"
+        with open(ecrire_fichier, 'w'):
+            json.dumps(self.contenu, ecrire_fichier)
             
