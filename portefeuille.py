@@ -8,7 +8,7 @@ todays = datetime.date.today()
 class Portefeuille(b.Bourse):
     """classe portefeuille"""
 
-    def __init__(self, bourse):
+    def __init__(self, bourse, nom_portefeuille = 'folio'):
         """Constructeur"""
         self.bourse = bourse
         self.liquidites = 0
